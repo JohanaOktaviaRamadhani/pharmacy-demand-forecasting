@@ -126,7 +126,8 @@
 - [x] **Tab 1 — Ringkasan Risiko Stok:** 4 kartu KPI, kotak insight akurasi mingguan vs harian, dan tabel prioritas stok Top 25 SKU.
 - [x] **Tab 2 — Ramalan vs Aktual:** Grafik garis interaktif Plotly (`Aktual vs LightGBM L1 vs MA28`), penanda hari tutup (`is_closed`), dan 3 kartu KPI metrik SKU terpilih.
 - [x] **Tab 3 — Simulasi Pesan Ulang:** Slider *Lead Time* (1–14 hari), *Target Layanan* (90% / 95% / 99%), input *Stok Saat Ini*, banner status semantik, dan saran jumlah pesan dalam satuan asli (`Unit`).
-- [x] **Done Criteria:** `streamlit.testing.v1.AppTest` pada `app/dashboard.py` lolos tanpa exception (`3` tab, `1` dataframe).
+- [x] **Polish UI/UX & Copywriting Non-Teknis:** Hilangkan *underline* bawah tab, tambahkan keterangan kegunaan tiap tab, cakupan filter sidebar, serta penjelasan ramah non-teknis di setiap bagian dalam tab.
+- [x] **Done Criteria:** `streamlit.testing.v1.AppTest` pada `app/dashboard.py` lolos tanpa exception (`3` tab, `13` caption, `1` dataframe).
 
 ---
 
@@ -134,27 +135,27 @@
 
 ### Jam 1: Automated Testing (`pytest`)
 - **File:** `tests/test_pipeline.py`
-- [ ] Tulis minimal 4 unit test:
+- [x] Tulis minimal 4 unit test:
   1. `test_no_leakage_features`: pastikan nilai fitur `lag_7`/`rolling_mean_7` berubah hanya oleh data masa lalu (bukan baris hari ini/besok).
   2. `test_inventory_math`: uji rumus `safety_stock`, `reorder_point`, dan `suggested_order_qty` selalu `>= 0`.
   3. `test_zero_demand_guard`: pastikan `days_of_inventory` tidak error pembagian nol saat `avg_daily_demand == 0`.
-  4. `test_closed_days_flag`: pastikan 8 hari tutup tercatat `is_closed == 1`.
-- [ ] Jalankan `pytest -v` dan pastikan semua tes **PASSED**.
+  4. `test_closed_days_flag`: pastikan 7 hari tutup dalam rentang `2023-01-02`–`2025-12-31` tercatat `is_closed == 1` (`175` baris) dan prediksinya `0`.
+- [x] Jalankan `pytest -v` dan pastikan semua tes **PASSED** (`4 passed`).
 
 ### Jam 2: Uji Manual UX & Rapikan Kode
-- [ ] Cek kasus ekstrem di dashboard: ganti semua lokasi, pilih obat dengan penjualan rendah, atur *Stok Saat Ini* = `0`, dan pastikan label satuan (`Tab`/`Strip`/`Fls`/`Box`) selalu jelas.
-- [ ] Pastikan bahasa label ramah untuk non-teknis/pemilik apotek.
+- [x] Cek kasus ekstrem di dashboard: ganti semua lokasi (`Total Gabungan`, `Apotek`, `Gudang Obat 1`), pastikan label satuan (`Unit`) selalu jelas, dan `current_stock = 0` menghasilkan status `Risiko Habis`.
+- [x] Pastikan bahasa label ramah untuk non-teknis/pemilik apotek.
 
 ### Jam 3: Persiapan Deploy
-- [ ] Kunci versi utama di `requirements.txt` & buat `.python-version` (mis. `3.10` atau `3.11`).
-- [ ] Pastikan file di `data/processed/` dan `models/` ukurannya ringan (aman di-push ke GitHub agar Streamlit Cloud bisa membaca langsung tanpa perlu `raw_dataset/` yang besar).
+- [x] Kunci versi utama di `requirements.txt` & buat `.python-version` (`3.10`).
+- [x] Pastikan file di `data/processed/` (`9.0251 MB`) dan `models/` (`1.4807 MB`) ukurannya ringan & diizinkan `.gitignore` agar Streamlit Cloud bisa membaca langsung tanpa perlu `data/raw/`.
 
 ### Jam 4: Screenshot & Finalisasi `README.md`
-- [ ] Ambil 3 screenshot rapi (desktop 1440×900) dan simpan ke `assets/`:
-  - `01_ringkasan_stok.png` (Tab 1)
-  - `02_ramalan_aktual.png` (Tab 2)
-  - `03_simulasi_order.png` (Tab 3)
-- [ ] Isi angka asli pada tabel perbandingan `Baseline` vs `LightGBM` di `README.md`, pasang 3 screenshot, serta pastikan sitasi Mendeley (`10.17632/w6zjtdjk9m.3`) tercantum.
+- [x] Ambil 3 screenshot dan simpan ke `assets/`:
+  - `tab1.png` (Tab 1)
+  - `tab2.png` (Tab 2)
+  - `tab3.png` (Tab 3)
+- [x] Isi angka asli pada tabel perbandingan `Before (v1) vs After (v2)` di `README.md`, pasang 3 screenshot (`assets/tab1.png`, `assets/tab2.png`, `assets/tab3.png`), serta pastikan sitasi Mendeley (`10.17632/w6zjtdjk9m.3`) tercantum.
 
 ### Jam 5: Push & Deploy Live
 - [ ] `git add .`, `git commit -m "Complete pharmacy demand forecasting & stock optimization project"`, dan `git push origin main`.
