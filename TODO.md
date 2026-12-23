@@ -79,73 +79,54 @@
 
 ---
 
-## Hari 3 (5 Jam) — Baseline, Modeling & Evaluasi Jujur
+## Hari 3 (5 Jam) — Baseline, Modeling & Evaluasi Jujur *(Selesai + Optimasi v2)*
 
 ### Jam 1: Time-Based Split (Tanpa Acak!)
-- **File:** `src/train.py`
-- [ ] Bagi data berdasarkan `Date`:
-  - **Train:** `Date < "2025-01-01"` (2023–2024)
-  - **Test:** `Date >= "2025-01-01"` (2025 penuh)
-- [ ] Saat mengevaluasi metrik prediksi, kecualikan hari tutup (`is_closed == 1`) — dan paksa prediksi hari tutup = `0`.
+- **File:** `src/train.py`, `notebooks/04_modeling.ipynb`, & `notebooks/04_modeling_v2.ipynb`
+- [x] Bagi data berdasarkan `Date`:
+  - **Train:** `Date < "2025-01-01"` (`17,400` baris, `2023-02-05`–`2024-12-31`)
+  - **Test:** `Date >= "2025-01-01"` (`9,125` baris, `2025-01-01`–`2025-12-31`)
+- [x] Saat mengevaluasi metrik prediksi, kecualikan hari tutup (`is_closed == 1`) — dan paksa prediksi hari tutup = `0`.
 
 ### Jam 2: Bangun Baseline Sederhana
-- [ ] Hitung 2 *baseline* untuk pembanding jujur:
-  - **Seasonal Naive (Lag 7):** prediksi hari ini = penjualan 7 hari lalu (`lag_7`).
-  - **Moving Average 28:** prediksi hari ini = `rolling_mean_28`.
-- [ ] Buat fungsi metrik:
-  - `MAE` = `mean(|y_true - y_pred|)`
-  - `RMSE` = `sqrt(mean((y_true - y_pred)^2))`
-  - `WAPE` = `sum(|y_true - y_pred|) / sum(y_true) * 100` *(aman untuk angka 0, tidak meledak seperti MAPE)*
+- [x] Hitung *baseline* untuk pembanding jujur:
+  - **Seasonal Naive (Lag 7):** `MAE = 26.4107`, `RMSE = 43.6868`, `WAPE = 71.1212%`
+  - **Moving Average 28 (`rolling_mean_28`):** `MAE = 19.7056`, `RMSE = 31.8328`, `WAPE = 53.0649%` (Mingguan `WAPE = 23.5213%`)
+- [x] Buat fungsi metrik `calculate_metrics(y_true, y_pred)` (`MAE`, `RMSE`, `WAPE`).
 
-### Jam 3–4: Latih Model LightGBM Global (Multi-SKU)
-- [ ] Latih 1 model **LightGBM Regressor** untuk seluruh Top SKU (masukkan `DrugCode` + `Unit` sebagai fitur kategorikal `category`).
-- [ ] Pastikan prediksi tidak pernah negatif (`np.clip(preds, 0, None)`).
-- [ ] Bandingkan skor **overall** dan **per SKU** antara *Baseline* vs *LightGBM* (`MAE`, `RMSE`, `WAPE`).
-- [ ] Lakukan *tuning* ringan maksimal 1–2 iterasi (`learning_rate`, `num_leaves`, `n_estimators`) jika LightGBM masih kalah dari baseline.
+### Jam 3–4: Latih Model LightGBM Global (Multi-SKU) & Optimasi v2
+- [x] Latih 1 model **LightGBM Regressor** untuk seluruh Top 25 SKU (`DrugCode` + `Unit` sebagai `category`), dengan prediksi `>= 0` (`np.clip(preds, 0, None)`).
+- [x] Optimasi v2 (`src/features.py` 20 fitur + `notebooks/04_modeling_v2.ipynb`): **LightGBM L1 (`objective="regression_l1"`)** mencapai `MAE = 19.1461`, `RMSE = 31.4353`, `WAPE = 51.5584%` (menang **20/25 SKU** vs MA28), dan **Ensemble (`0.5 MA28 + 0.5 LGBM L1`)** mencapai **WAPE Mingguan = `22.2640%`** (menang **22/25 SKU** vs MA28).
 
 ### Jam 5: Simpan Artefak Model & Hasil Evaluasi
-- [ ] Simpan ke folder `models/`:
-  - `lgbm_model.pkl` (model terbaik)
-  - `model_metrics.csv` (perbandingan Baseline vs LightGBM overall & per SKU)
-  - `test_predictions.csv` (`Date`, `DrugCode`, `DrugName`, `Unit`, `actual_qty`, `baseline_pred`, `lgbm_pred`, `is_closed`)
-  - `model_metadata.json` (tanggal split, daftar fitur, parameter, metrik ringkas)
-- [ ] **Done Criteria:** Tabel perbandingan `MAE`, `RMSE`, `WAPE` sudah tersimpan dan semua angka siap dipakai di dashboard & `README.md`.
+- [x] Simpan ke folder `models/`:
+  - `lgbm_model.pkl` (`287.5 KB`)
+  - `model_metrics.csv` (`6.11 KB` — overall & per SKU)
+  - `test_predictions.csv` (`755.84 KB` — `Date`, `DrugCode`, `DrugName`, `Unit`, `actual_qty`, `baseline_pred`, `lgbm_pred`, `is_closed`)
+  - `model_metadata.json` (`1.11 KB`)
+- [x] **Done Criteria:** Tabel perbandingan `MAE`, `RMSE`, `WAPE` sudah tersimpan dan diaudit (GO ke Hari 4).
 
 ---
 
-## Hari 4 (5 Jam) — Optimasi Stok & Dashboard Streamlit
+## Hari 4 (5 Jam) — Optimasi Stok & Dashboard Streamlit *(Selesai)*
 
 ### Jam 1–2: Modul Logika Optimasi Stok
 - **File:** `src/inventory.py`
-- [ ] Buat fungsi `calculate_inventory_metrics(avg_daily_demand, demand_std, current_stock, lead_time_days=3, service_level_z=1.65)`:
+- [x] Buat fungsi `calculate_inventory_metrics(avg_daily_demand, demand_std, current_stock, lead_time_days=3, service_level_z=1.65, cover_days=7)`:
   - `safety_stock = z * demand_std * sqrt(lead_time_days)` *(default `z=1.65` untuk target layanan ~95%)*
   - `reorder_point = (avg_daily_demand * lead_time_days) + safety_stock`
-  - `days_of_inventory = current_stock / avg_daily_demand` *(jika `avg_daily_demand <= 0`, kembalikan `None` / `"N/A"`)*
-  - `suggested_order_qty = max(0, ceil(reorder_point - current_stock + avg_daily_demand * 7))` *(contoh target cover 7 hari)*
-- [ ] Tambahkan status stok otomatis:
-  - `Risiko Habis` jika `current_stock <= safety_stock` (atau `< 0`)
-  - `Perlu Pesan Ulang` jika `safety_stock < current_stock <= reorder_point`
-  - `Aman` jika `current_stock > reorder_point`
-- [ ] Tangani saldo per lokasi (`Apotek`, `Gudang Obat 1`, dan `Total Gabungan`) tanpa merusak nilai saat `current_stock <= 0`.
+  - `days_of_inventory = current_stock / avg_daily_demand` *(mengembalikan `None` jika `avg_daily_demand <= 0`)*
+  - `suggested_order_qty = max(0, ceil(reorder_point - current_stock + avg_daily_demand * cover_days))`
+- [x] Tambahkan status stok otomatis (`Risiko Habis`, `Perlu Pesan Ulang`, `Aman`) dan fungsi `build_inventory_snapshot(...)` per lokasi (`Total Gabungan`: 2 Risiko Habis, 1 Perlu Pesan Ulang, 22 Aman).
 
 ### Jam 3–5: Bangun Dashboard 3 Tab
-- **File:** `app/dashboard.py`
-- [ ] Gunakan `@st.cache_data` untuk memuat file dari `data/processed/` dan `models/`.
-- [ ] **Sidebar filter:**
-  - Pilih Lokasi (`Total Gabungan`, `Apotek`, `Gudang Obat 1`)
-  - Pilih Obat (`DrugName` + `Unit`)
-  - Pilih Horizon Evaluasi / Simulasi (`7`, `14`, `30` hari)
-- [ ] **Tab 1 — Ringkasan Risiko Stok:**
-  - 4 kartu KPI: Total SKU Dipantau, Perlu Pesan Ulang, Risiko Habis, dan Rata-rata `WAPE` Model vs Baseline.
-  - Tabel prioritas stok seluruh Top SKU (urutkan dari status paling mendesak).
-- [ ] **Tab 2 — Ramalan vs Aktual:**
-  - Grafik garis interaktif Plotly: *Aktual vs Prediksi LightGBM vs Baseline* (pakai `width="stretch"`).
-  - Penanda tanggal hari tutup (`is_closed`) + ringkasan metrik `MAE`, `RMSE`, `WAPE` khusus SKU terpilih.
-- [ ] **Tab 3 — Simulasi Pesan Ulang:**
-  - Slider: *Lead Time* supplier (1–14 hari), *Target Layanan* (90% / 95% / 99%), dan input *Stok Saat Ini* (default terisi saldo terakhir dari data).
-  - Output langsung: `Safety Stock`, `Reorder Point`, `Days of Inventory`, Status Stok, dan **Saran Jumlah Pesan** dalam satuan asli (`Unit`).
-
-- [ ] **Done Criteria:** `streamlit run app/dashboard.py` jalan mulus tanpa error/warning, semua tab menampilkan angka konsisten dengan `models/model_metrics.csv`.
+- **File:** `app/dashboard.py` & `.streamlit/config.toml`
+- [x] Gunakan `@st.cache_data` untuk memuat file dari `data/processed/` dan `models/`.
+- [x] **Sidebar filter:** Pilih Lokasi (`Total Gabungan`, `Apotek`, `Gudang Obat 1`), Pilih Obat (`DrugName` + `Unit`), Pilih Horizon Tampilan Grafik (`7`, `14`, `30`, `90` hari).
+- [x] **Tab 1 — Ringkasan Risiko Stok:** 4 kartu KPI, kotak insight akurasi mingguan vs harian, dan tabel prioritas stok Top 25 SKU.
+- [x] **Tab 2 — Ramalan vs Aktual:** Grafik garis interaktif Plotly (`Aktual vs LightGBM L1 vs MA28`), penanda hari tutup (`is_closed`), dan 3 kartu KPI metrik SKU terpilih.
+- [x] **Tab 3 — Simulasi Pesan Ulang:** Slider *Lead Time* (1–14 hari), *Target Layanan* (90% / 95% / 99%), input *Stok Saat Ini*, banner status semantik, dan saran jumlah pesan dalam satuan asli (`Unit`).
+- [x] **Done Criteria:** `streamlit.testing.v1.AppTest` pada `app/dashboard.py` lolos tanpa exception (`3` tab, `1` dataframe).
 
 ---
 

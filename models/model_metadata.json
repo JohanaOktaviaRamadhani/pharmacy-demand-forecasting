@@ -1,0 +1,92 @@
+{
+  "split_date": "2025-01-01",
+  "train_rows": 17400,
+  "test_rows": 9125,
+  "feature_cols": [
+    "DrugCode",
+    "Unit",
+    "is_closed",
+    "day_of_week",
+    "day_of_month",
+    "month",
+    "is_weekend",
+    "is_payday_window",
+    "is_eid_window",
+    "days_to_eid",
+    "lag_7",
+    "lag_14",
+    "lag_21",
+    "lag_28",
+    "dow_mean_4w",
+    "rolling_mean_7",
+    "rolling_mean_14",
+    "rolling_mean_28",
+    "rolling_median_28",
+    "rolling_std_28",
+    "trend_ratio",
+    "zero_rate_28"
+  ],
+  "categorical_features": [
+    "DrugCode",
+    "Unit"
+  ],
+  "best_lgbm": "LightGBM L1",
+  "lgbm_params": {
+    "objective": "regression_l1",
+    "n_estimators": 400,
+    "learning_rate": 0.03,
+    "num_leaves": 20,
+    "min_child_samples": 30,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "verbosity": -1
+  },
+  "winning_model": "LightGBM L1",
+  "overall_daily_metrics": [
+    {
+      "Model": "LightGBM L1",
+      "MAE": 19.1461,
+      "RMSE": 31.4353,
+      "WAPE": 51.5584
+    },
+    {
+      "Model": "Ensemble (0.5 MA28 + 0.5 LightGBM L1)",
+      "MAE": 19.2068,
+      "RMSE": 31.3192,
+      "WAPE": 51.7219
+    },
+    {
+      "Model": "Moving Average 28 (Baseline)",
+      "MAE": 19.7056,
+      "RMSE": 31.8328,
+      "WAPE": 53.0649
+    },
+    {
+      "Model": "DOW Mean 4W (Baseline)",
+      "MAE": 21.4309,
+      "RMSE": 34.6112,
+      "WAPE": 57.7111
+    }
+  ],
+  "overall_weekly_metrics": [
+    {
+      "Model": "Ensemble (0.5 MA28 + 0.5 LightGBM L1)",
+      "MAE": 57.3969,
+      "RMSE": 85.9775,
+      "WAPE": 22.264
+    },
+    {
+      "Model": "LightGBM L1",
+      "MAE": 58.8488,
+      "RMSE": 89.2803,
+      "WAPE": 22.8272
+    },
+    {
+      "Model": "Moving Average 28 (Baseline)",
+      "MAE": 60.6382,
+      "RMSE": 89.8964,
+      "WAPE": 23.5213
+    }
+  ]
+}

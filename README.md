@@ -36,16 +36,24 @@ Proyek ini menggunakan pendekatan **Hybrid** berdasarkan karakteristik dataset I
   - `data/processed/daily_stock_by_warehouse.csv` (`52,560 × 5`)
 - **Hari 2 (Selesai):**
   - **EDA Bisnis (`notebooks/02_eda_business.ipynb`):** Penjualan akhir pekan lebih ramai (`1,167.0` vs `997.4` unit/hari kerja, `+17.0%`, puncak di hari `Minggu` `1,268.4` unit/hari); periode **H-7 s.d. H+7 Idulfitri** melonjak `+51.0%` (`1,548.9` vs `1,025.8` unit/hari normal); saldo stok rata-rata di etalase `Apotek` (`893.9` unit) vs cadangan di `Gudang Obat 1` (`1,109.8` unit) berbanding `0.81 : 1`; serta pengadaan dilakukan ke `133` supplier dengan rata-rata jarak pesan ulang `1.16` hari (median `1.0` hari).
-  - **Feature Engineering (`src/features.py`, `notebooks/03_feature_engineering.ipynb`):** Menghasilkan 12 fitur kalender & historis bebas *data leakage* (`horizon=7`) ke `data/processed/features_top_skus.csv` (`26,525 × 18`, rentang `2023-02-05`–`2025-12-31`, `0` `NaN`, `0` duplikat), lengkap dengan visualisasi korelasi (*bar chart* & *heatmap*) dan penjelasan verifikasi output.
+  - **Feature Engineering (`src/features.py`, `notebooks/03_feature_engineering.ipynb`):** Menghasilkan 20 fitur kalender & historis bebas *data leakage* (`horizon=7`, termasuk fitur Idulfitri & stabilitas 28 hari) ke `data/processed/features_top_skus.csv` (`26,525 × 26`, rentang `2023-02-05`–`2025-12-31`, `0` `NaN`, `0` duplikat).
+- **Hari 3 (Selesai):**
+  - **Modeling & Evaluasi (`src/train.py`, `notebooks/04_modeling.ipynb`, `notebooks/04_modeling_v2.ipynb`):** Evaluasi kronologis pada Test Set 2025 (`9,025` hari buka). **LightGBM L1** mengungguli baseline `Moving Average 28` (`51.56%` vs `53.06%` WAPE harian, menang 20/25 SKU), sedangkan **Ensemble (`0.5 MA28 + 0.5 LightGBM L1`)** mencapai **WAPE mingguan `22.26%`** (menang 22/25 SKU). Artefak tersimpan di `models/`.
+- **Hari 4 (Selesai):**
+  - **Optimasi Stok & Dashboard (`src/inventory.py`, `app/dashboard.py`, `.streamlit/config.toml`):** Modul perhitungan *Safety Stock*, *Reorder Point*, *Days of Inventory*, dan saran jumlah pesan per lokasi (`Total Gabungan`, `Apotek`, `Gudang Obat 1`), serta dashboard Streamlit 3 tab interaktif.
 
 ---
 
-## Perbandingan Model (Evaluasi Test Set 2025)
+## Perbandingan Model (Evaluasi Test Set 2025, `is_closed == 0`)
 
-| Model | WAPE (%) | MAE | RMSE |
-| :--- | :---: | :---: | :---: |
-| Baseline (Seasonal Naive / Moving Avg) | *TBD* | *TBD* | *TBD* |
-| LightGBM | *TBD* | *TBD* | *TBD* |
+| Model | WAPE Harian (%) | MAE Harian | RMSE Harian | WAPE Mingguan (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| Seasonal Naive (`lag_7`) | `71.12` | `26.41` | `43.69` | — |
+| Moving Average 28 (`rolling_mean_28`) | `53.06` | `19.71` | `31.83` | `23.52` |
+| **LightGBM L1 (v2)** | **`51.56`** | **`19.15`** | **`31.44`** | `22.83` |
+| **Ensemble (`0.5 MA28 + 0.5 LightGBM L1`)** | `51.72` | `19.21` | **`31.32`** | **`22.26`** |
+
+> **Catatan Jujur Evaluasi:** Penjualan harian apotek memiliki varians tinggi (`CV` median `0.72`, `skewness` hingga `8.16`, `7.43%` hari nol), sehingga kesalahan harian relatif lebih tinggi dibanding agregasi mingguan (`22.26%` WAPE). `LightGBM L1` memiliki bias kecil `-2.25%` secara agregat (sifat objektif median/`L1`), sehingga perhitungan *Safety Stock* di `src/inventory.py` tetap menggunakan `demand_std` historis penuh agar perlindungan stok tetap aman.
 
 ---
 
