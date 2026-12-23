@@ -2,7 +2,7 @@
 
 Proyek portofolio *end-to-end* untuk membantu apotek ritel memprediksi kebutuhan harian 25 obat *fast-moving* dan mengoptimalkan pemesanan ulang stok secara terpisah untuk area penjualan (**Apotek**) maupun cadangan (**Gudang Obat 1**).
 
-🔗 **Live Demo:** [Link Streamlit Community Cloud (Coming Soon)](#)
+🔗 **Live Demo:** https://pharmacy-demand-forecasting-marketing3.streamlit.app/
 
 ---
 
