@@ -93,10 +93,11 @@ pharmacy-demand-forecasting/
 
 ## Cara Menjalankan di Lokal
 
-1. **Install dependensi:**
+1. **Install dependensi dashboard (runtime):**
    ```bash
    pip install -r requirements.txt
    ```
+   *(Jika ingin menjalankan ulang notebook, training model di `src/train.py`, atau `pytest`, install dependensi lengkap pengembangan melalui `pip install -r requirements-dev.txt`.)*
 
 2. **Jalankan dashboard Streamlit:**
    ```bash
